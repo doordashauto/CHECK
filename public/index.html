@@ -9,155 +9,220 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
-  --bg:#f7f8fc;--surface:#fff;--surface2:#f0f2f8;--border:#e2e5ef;
+  --bg:#eef1f8;--surface:#fff;--surface2:#f5f7fc;--border:#dce1ee;
   --text:#1a1d26;--text2:#5a5f72;--text3:#8b90a0;
   --primary:#4f6ef7;--primary-light:#e8ecfe;--primary-dark:#3b56d4;
+  --primary-gradient:linear-gradient(135deg,#4f6ef7,#7c3aed);
   --danger:#ef4444;--danger-light:#fef2f2;--danger-bg:#fee2e2;
   --warning:#f59e0b;--warning-light:#fffbeb;
   --success:#10b981;--success-light:#ecfdf5;
-  --radius:12px;--radius-sm:8px;--shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
-  --shadow-lg:0 4px 16px rgba(0,0,0,.08);
+  --radius:14px;--radius-sm:10px;
+  --shadow:0 2px 8px rgba(79,110,247,.06),0 1px 3px rgba(0,0,0,.04);
+  --shadow-lg:0 8px 30px rgba(79,110,247,.12);
 }
 body{font-family:'Noto Sans Georgian','Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
 a{color:var(--primary);text-decoration:none}
 button{cursor:pointer;font-family:inherit;border:none}
 input,textarea,select{font-family:inherit;font-size:.95rem}
 
-.nav{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;padding:0 24px}
+/* ─── NAV ─── */
+.nav{background:linear-gradient(135deg,#1e293b,#0f172a);position:sticky;top:0;z-index:100;padding:0 24px;box-shadow:0 2px 20px rgba(0,0,0,.15)}
 .nav-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:64px}
-.logo{font-weight:800;font-size:1.3rem;color:var(--text);display:flex;align-items:center;gap:8px;cursor:pointer}
-.logo .dot{width:10px;height:10px;border-radius:50%;background:var(--primary)}
-.nav-links{display:flex;gap:8px}
-.nav-links button{background:none;padding:8px 16px;border-radius:var(--radius-sm);font-size:.9rem;font-weight:500;color:var(--text2);transition:.2s}
-.nav-links button:hover,.nav-links button.active{background:var(--primary-light);color:var(--primary)}
+.logo{font-weight:800;font-size:1.3rem;color:#fff;display:flex;align-items:center;gap:10px;cursor:pointer}
+.logo .dot{width:10px;height:10px;border-radius:50%;background:var(--primary);box-shadow:0 0 8px rgba(79,110,247,.6)}
+.nav-links{display:flex;gap:6px;align-items:center}
+.nav-links button{background:none;padding:8px 16px;border-radius:var(--radius-sm);font-size:.88rem;font-weight:500;color:rgba(255,255,255,.7);transition:.2s}
+.nav-links button:hover,.nav-links button.active{background:rgba(255,255,255,.12);color:#fff}
 .nav-links button.report-btn{background:var(--primary);color:#fff;font-weight:600}
 .nav-links button.report-btn:hover{background:var(--primary-dark)}
-.nav-links button.portal-btn{background:var(--success);color:#fff;font-weight:600}
-.nav-links button.portal-btn:hover{background:#059669}
+.nav-links button.portal-btn{background:rgba(16,185,129,.9);color:#fff;font-weight:600}
+.nav-links button.portal-btn:hover{background:var(--success)}
+.hamburger{display:none;flex-direction:column;gap:5px;padding:8px;cursor:pointer;background:none}
+.hamburger span{display:block;width:22px;height:2px;background:#fff;border-radius:2px;transition:.3s}
+.hamburger.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
 
-.hero{text-align:center;padding:72px 24px 48px;max-width:720px;margin:0 auto}
-.hero h1{font-size:2.4rem;font-weight:800;line-height:1.2;margin-bottom:16px}
-.hero h1 span{color:var(--primary)}
-.hero p{font-size:1.1rem;color:var(--text2);margin-bottom:32px}
-.search-box{display:flex;gap:8px;max-width:520px;margin:0 auto}
-.search-box input{flex:1;padding:14px 20px;border:2px solid var(--border);border-radius:var(--radius);font-size:1rem;outline:none;transition:.2s}
-.search-box input:focus{border-color:var(--primary)}
+/* ─── HERO ─── */
+.hero{background:linear-gradient(160deg,#1e293b 0%,#1e3a5f 50%,#2d1b69 100%);text-align:center;padding:64px 24px 56px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle at 30% 50%,rgba(79,110,247,.15),transparent 60%);pointer-events:none}
+.hero h1{font-size:2.4rem;font-weight:800;line-height:1.2;margin-bottom:16px;color:#fff;max-width:700px;margin-left:auto;margin-right:auto;position:relative}
+.hero h1 span{background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:1.05rem;color:rgba(255,255,255,.65);margin-bottom:32px;max-width:540px;margin-left:auto;margin-right:auto;position:relative}
+.search-box{display:flex;gap:8px;max-width:520px;margin:0 auto;position:relative}
+.search-box input{flex:1;padding:14px 20px;border:2px solid rgba(255,255,255,.15);border-radius:var(--radius);font-size:1rem;outline:none;transition:.2s;background:rgba(255,255,255,.08);color:#fff;backdrop-filter:blur(8px)}
+.search-box input::placeholder{color:rgba(255,255,255,.4)}
+.search-box input:focus{border-color:var(--primary);background:rgba(255,255,255,.12)}
 .search-box button{padding:14px 28px;background:var(--primary);color:#fff;font-weight:600;border-radius:var(--radius);font-size:1rem;transition:.2s}
-.search-box button:hover{background:var(--primary-dark)}
+.search-box button:hover{background:var(--primary-dark);transform:translateY(-1px)}
 
-.stats-row{display:flex;gap:16px;max-width:800px;margin:0 auto 48px;padding:0 24px;flex-wrap:wrap;justify-content:center}
+/* ─── STATS ─── */
+.stats-row{display:flex;gap:16px;max-width:800px;margin:-32px auto 48px;padding:0 24px;flex-wrap:wrap;justify-content:center;position:relative;z-index:10}
 .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 28px;text-align:center;flex:1;min-width:140px;box-shadow:var(--shadow)}
-.stat-card .num{font-size:2rem;font-weight:800;color:var(--primary)}
+.stat-card .num{font-size:2rem;font-weight:800;background:var(--primary-gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-card .num.danger-num{background:linear-gradient(135deg,#ef4444,#dc2626);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 .stat-card .label{font-size:.85rem;color:var(--text3);margin-top:4px}
 
+/* ─── SECTIONS ─── */
 .section{max-width:1200px;margin:0 auto;padding:0 24px 48px}
 .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
 .section-header h2{font-size:1.5rem;font-weight:700}
 .section-header h2 .count{color:var(--text3);font-weight:400;font-size:1rem;margin-left:8px}
 
+/* ─── REPORTS ─── */
 .reports-grid{display:grid;gap:16px}
-.report-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);transition:.2s}
-.report-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-1px)}
+.report-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);transition:.25s}
+.report-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
 .report-card .rc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
 .report-card .company-name{font-weight:700;font-size:1.05rem;color:var(--text)}
-.report-card .company-name a{color:var(--text)}
+.report-card .company-name a{color:var(--text);transition:.2s}
 .report-card .company-name a:hover{color:var(--primary)}
-.report-type-badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:.78rem;font-weight:600;background:var(--danger-light);color:var(--danger)}
+.report-type-badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:.78rem;font-weight:600;background:var(--danger-light);color:var(--danger)}
 .report-card .description{color:var(--text2);font-size:.93rem;line-height:1.6;margin-bottom:12px}
-.report-card .meta{display:flex;flex-wrap:wrap;gap:12px;font-size:.82rem;color:var(--text3)}
-.severity-dots{display:flex;gap:3px;align-items:center}
-.severity-dots .dot{width:8px;height:8px;border-radius:50%;background:var(--border)}
-.severity-dots .dot.active{background:var(--danger)}
+.report-card .meta{display:flex;flex-wrap:wrap;gap:12px;font-size:.82rem;color:var(--text3);align-items:center}
 .report-card .amount{font-weight:600;color:var(--text)}
 
+/* ─── STARS ─── */
+.severity-stars{display:inline-flex;gap:2px;align-items:center;font-size:0;line-height:1}
+.severity-stars .star{display:inline-block;width:14px;height:14px;position:relative}
+.severity-stars .star svg{width:14px;height:14px;display:block}
+.severity-stars .star.empty svg{fill:#d1d5db}
+.severity-stars .star.filled svg{fill:#f59e0b}
+
+/* ─── SCREENSHOTS ─── */
 .screenshots-row{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
-.screenshots-row img{width:80px;height:60px;object-fit:cover;border-radius:6px;border:1px solid var(--border);cursor:pointer;transition:.2s}
-.screenshots-row img:hover{transform:scale(1.05);box-shadow:var(--shadow-lg)}
+.screenshots-row img{width:80px;height:60px;object-fit:cover;border-radius:8px;border:2px solid var(--border);cursor:pointer;transition:.2s}
+.screenshots-row img:hover{transform:scale(1.08);box-shadow:var(--shadow-lg);border-color:var(--primary)}
 
 .screenshot-preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .screenshot-preview .sp-item{position:relative;display:inline-block}
-.screenshot-preview .sp-item img{width:80px;height:60px;object-fit:cover;border-radius:6px;border:2px solid var(--border)}
+.screenshot-preview .sp-item img{width:80px;height:60px;object-fit:cover;border-radius:8px;border:2px solid var(--border)}
 .screenshot-preview .sp-remove{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--danger);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid #fff}
 
-.file-upload{border:2px dashed var(--border);border-radius:var(--radius-sm);padding:20px;text-align:center;cursor:pointer;transition:.2s;color:var(--text3)}
-.file-upload:hover{border-color:var(--primary);color:var(--primary)}
+.file-upload{border:2px dashed var(--border);border-radius:var(--radius-sm);padding:24px;text-align:center;cursor:pointer;transition:.2s;color:var(--text3);background:var(--surface2)}
+.file-upload:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
 .file-upload input{display:none}
 
+/* ─── COMPANIES ─── */
 .blacklist-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;background:#450a0a;color:#fca5a5;font-size:.78rem;font-weight:600}
 
 .companies-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
-.company-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;cursor:pointer;transition:.2s;box-shadow:var(--shadow)}
-.company-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-1px)}
-.company-card.blacklisted{border-left:4px solid var(--danger)}
+.company-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;cursor:pointer;transition:.25s;box-shadow:var(--shadow)}
+.company-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.company-card.blacklisted{border-left:4px solid var(--danger);background:linear-gradient(90deg,#fef2f2,var(--surface) 30%)}
 .company-card .cc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .company-card .cc-name{font-weight:700;font-size:1.05rem}
-.trust-score{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:.85rem;font-weight:700}
+.trust-score{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:20px;font-size:.85rem;font-weight:700}
 .trust-score.low{background:var(--danger-light);color:var(--danger)}
 .trust-score.mid{background:var(--warning-light);color:#b45309}
 .trust-score.high{background:var(--success-light);color:#059669}
 .company-card .cc-cat{font-size:.85rem;color:var(--text3);margin-bottom:8px}
 .company-card .cc-stats{display:flex;gap:16px;font-size:.82rem;color:var(--text2)}
 
+/* ─── FORMS ─── */
 .form-page{max-width:680px;margin:0 auto;padding:40px 24px}
 .form-page h2{font-size:1.6rem;font-weight:700;margin-bottom:8px}
 .form-page .subtitle{color:var(--text2);margin-bottom:32px}
 .form-group{margin-bottom:20px}
 .form-group label{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px;color:var(--text)}
 .form-group input,.form-group textarea,.form-group select{width:100%;padding:12px 16px;border:2px solid var(--border);border-radius:var(--radius-sm);outline:none;transition:.2s;background:var(--surface)}
-.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--primary)}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,110,247,.1)}
 .form-group textarea{resize:vertical;min-height:100px}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
 .btn{padding:14px 28px;border-radius:var(--radius);font-size:1rem;font-weight:600;transition:.2s}
-.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-dark)}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-dark);transform:translateY(-1px)}
 .btn-outline{background:transparent;border:2px solid var(--border);color:var(--text2)}.btn-outline:hover{border-color:var(--primary);color:var(--primary)}
 .btn-danger{background:var(--danger);color:#fff}.btn-danger:hover{background:#dc2626}
 .btn-success{background:var(--success);color:#fff}.btn-success:hover{background:#059669}
-.btn-sm{padding:8px 16px;font-size:.85rem}
+.btn-sm{padding:8px 16px;font-size:.85rem;border-radius:var(--radius-sm)}
 .btn-warning{background:var(--warning);color:#fff}.btn-warning:hover{background:#d97706}
 
-.profile-header{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:32px;margin-bottom:24px;box-shadow:var(--shadow)}
+/* ─── PROFILE ─── */
+.profile-header{background:linear-gradient(135deg,var(--surface) 0%,var(--surface2) 100%);border:1px solid var(--border);border-radius:var(--radius);padding:32px;margin-bottom:24px;box-shadow:var(--shadow)}
 .profile-header .ph-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .profile-header h2{font-size:1.5rem;font-weight:700}
 .profile-header .ph-info{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:.9rem;color:var(--text2)}
 
+/* ─── ADMIN ─── */
 .admin-tabs{display:flex;gap:4px;margin-bottom:24px;border-bottom:2px solid var(--border);padding-bottom:0;overflow-x:auto}
 .admin-tabs button{padding:12px 20px;font-weight:600;font-size:.9rem;color:var(--text3);background:none;border-bottom:2px solid transparent;margin-bottom:-2px;transition:.2s;white-space:nowrap}
 .admin-tabs button.active{color:var(--primary);border-bottom-color:var(--primary)}
-.admin-report{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:12px}
+.admin-report{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:12px;box-shadow:var(--shadow)}
 .admin-report .ar-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .admin-report .ar-actions{display:flex;gap:8px;flex-shrink:0}
-.status-badge{padding:4px 10px;border-radius:20px;font-size:.78rem;font-weight:600}
+.status-badge{padding:4px 12px;border-radius:20px;font-size:.78rem;font-weight:600}
 .status-badge.pending{background:#fef3c7;color:#92400e}
 .status-badge.approved{background:var(--success-light);color:#065f46}
 .status-badge.rejected{background:var(--danger-light);color:var(--danger)}
 
-.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.4);z-index:200;display:flex;align-items:center;justify-content:center;padding:24px}
-.modal{background:var(--surface);border-radius:var(--radius);padding:32px;max-width:500px;width:100%;box-shadow:var(--shadow-lg);max-height:90vh;overflow-y:auto}
+/* ─── MODALS ─── */
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,.5);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:center;justify-content:center;padding:24px}
+.modal{background:var(--surface);border-radius:var(--radius);padding:32px;max-width:500px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.2);max-height:90vh;overflow-y:auto}
 .modal h3{font-size:1.2rem;font-weight:700;margin-bottom:16px}
 
-.lightbox{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);z-index:300;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.lightbox img{max-width:90%;max-height:90%;border-radius:8px}
+.lightbox{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.9);z-index:300;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.lightbox img{max-width:92%;max-height:92%;border-radius:8px;box-shadow:0 8px 40px rgba(0,0,0,.4)}
 
-.toast{position:fixed;bottom:24px;right:24px;padding:14px 24px;border-radius:var(--radius);color:#fff;font-weight:600;z-index:300;animation:slideIn .3s ease}
+.toast{position:fixed;bottom:24px;right:24px;padding:14px 24px;border-radius:var(--radius);color:#fff;font-weight:600;z-index:300;animation:slideIn .3s ease;box-shadow:0 4px 16px rgba(0,0,0,.15)}
 .toast.success{background:var(--success)}.toast.error{background:var(--danger)}
 @keyframes slideIn{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
 
-.footer{text-align:center;padding:32px 24px;color:var(--text3);font-size:.85rem;border-top:1px solid var(--border);margin-top:48px}
+.footer{text-align:center;padding:32px 24px;color:var(--text3);font-size:.85rem;border-top:1px solid var(--border);margin-top:48px;background:var(--surface)}
 .empty-state{text-align:center;padding:48px 24px;color:var(--text3)}
 .empty-state .icon{font-size:3rem;margin-bottom:12px}
 .empty-state h3{font-size:1.1rem;color:var(--text2);margin-bottom:8px}
 
-.portal-info{background:var(--primary-light);border:1px solid var(--primary);border-radius:var(--radius);padding:20px;margin-bottom:24px;color:var(--primary-dark);font-size:.9rem}
+.portal-info{background:linear-gradient(135deg,var(--primary-light),#ede9fe);border:1px solid rgba(79,110,247,.2);border-radius:var(--radius);padding:20px;margin-bottom:24px;color:var(--primary-dark);font-size:.9rem}
 
+.portal-cards{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.portal-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+
+/* ─── MOBILE ─── */
 @media(max-width:768px){
-  .hero h1{font-size:1.6rem}
-  .nav-links{gap:4px}
-  .nav-links button{padding:6px 10px;font-size:.82rem}
-  .form-row{grid-template-columns:1fr}
-  .stats-row{gap:8px}
-  .stat-card{padding:14px 16px;min-width:100px}
-  .stat-card .num{font-size:1.4rem}
+  .hero{padding:48px 20px 44px}
+  .hero h1{font-size:1.5rem}
+  .hero p{font-size:.92rem}
+  .search-box{flex-direction:column}
+  .search-box button{padding:12px 20px}
+
+  .nav{padding:0 16px}
+  .nav-inner{height:56px}
+  .logo{font-size:1.1rem}
+  .hamburger{display:flex}
+  .nav-links{position:fixed;top:56px;left:0;right:0;background:linear-gradient(180deg,#1e293b,#0f172a);flex-direction:column;padding:12px 16px;gap:4px;transform:translateY(-120%);transition:.35s ease;z-index:99;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+  .nav-links.open{transform:translateY(0)}
+  .nav-links button{width:100%;text-align:left;padding:12px 16px;font-size:.95rem;border-radius:var(--radius-sm)}
+  .nav-links button.report-btn,.nav-links button.portal-btn{text-align:center;margin-top:4px}
+
+  .stats-row{gap:8px;margin:-24px 16px 32px;padding:0}
+  .stat-card{padding:14px 12px;min-width:0;border-radius:var(--radius-sm)}
+  .stat-card .num{font-size:1.3rem}
+  .stat-card .label{font-size:.75rem}
+
+  .section{padding:0 16px 32px}
+  .section-header h2{font-size:1.2rem}
+  .report-card{padding:16px}
+  .report-card .rc-top{flex-direction:column;gap:8px}
+  .report-card .meta{gap:8px}
   .companies-grid{grid-template-columns:1fr}
+  .company-card{padding:16px}
+  .form-page{padding:24px 16px}
+  .form-row{grid-template-columns:1fr}
+  .portal-cards{grid-template-columns:1fr}
+  .portal-card{padding:20px}
+  .admin-tabs{gap:0}
+  .admin-tabs button{padding:10px 14px;font-size:.82rem}
+  .profile-header{padding:20px}
+  .profile-header .ph-top{flex-direction:column}
+  .modal{padding:24px;margin:16px}
+  .modal-overlay{padding:16px}
+  .toast{left:16px;right:16px;bottom:16px}
+}
+@media(max-width:380px){
+  .hero h1{font-size:1.3rem}
+  .stat-card .num{font-size:1.1rem}
+  .stat-card .label{font-size:.7rem}
 }
 .hidden{display:none!important}
 </style>
@@ -167,13 +232,14 @@ input,textarea,select{font-family:inherit;font-size:.95rem}
 <nav class="nav">
   <div class="nav-inner">
     <div class="logo" onclick="go('home')"><div class="dot"></div>SHOPCHECK.GE</div>
-    <div class="nav-links">
-      <button onclick="go('home')" data-page="home">მთავარი</button>
-      <button onclick="go('companies')" data-page="companies">კომპანიები</button>
-      <button onclick="go('blacklist')" data-page="blacklist">შავი სია</button>
-      <button onclick="go('report')" class="report-btn">რეპორტი</button>
-      <button onclick="go('company-portal')" class="portal-btn" data-page="company-portal">კომპანიის პორტალი</button>
-      <button onclick="go('admin-login')" data-page="admin">ადმინი</button>
+    <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+    <div class="nav-links" id="nav-menu">
+      <button onclick="navGo('home')" data-page="home">მთავარი</button>
+      <button onclick="navGo('companies')" data-page="companies">კომპანიები</button>
+      <button onclick="navGo('blacklist')" data-page="blacklist">შავი სია</button>
+      <button onclick="navGo('report')" class="report-btn">რეპორტი</button>
+      <button onclick="navGo('company-portal')" class="portal-btn" data-page="company-portal">კომპანია</button>
+      <button onclick="navGo('admin-login')" data-page="admin">ადმინი</button>
     </div>
   </div>
 </nav>
@@ -186,7 +252,7 @@ input,textarea,select{font-family:inherit;font-size:.95rem}
 <div id="page-company-portal" class="hidden"></div>
 <div id="page-admin" class="hidden"></div>
 
-<footer class="footer">SHOPCHECK.GE</footer>
+<footer class="footer">SHOPCHECK.GE &copy; 2024</footer>
 
 <div id="modal-container"></div>
 <div id="toast-container"></div>
@@ -198,11 +264,27 @@ let currentPage='home';
 let adminPassword='';
 let adminLoggedIn=false;
 let adminTab='pending';
+let companyUser=null;
+let reportScreenshots=[];
+let disputeScreenshots=[];
 
-// Company portal state
-let companyUser=null; // {id, name, ...}
-let reportScreenshots=[]; // base64 array for report form
-let disputeScreenshots=[]; // base64 for dispute form
+const STAR_SVG='<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10 1.3l2.39 6.18h6.11l-4.95 3.64 1.86 6.18L10 13.64 4.59 17.3l1.86-6.18L1.5 7.48h6.11z"/></svg>';
+
+function starsHTML(severity){
+  let h='';
+  for(let i=1;i<=5;i++) h+=`<span class="star ${i<=severity?'filled':'empty'}">${STAR_SVG}</span>`;
+  return`<span class="severity-stars">${h}</span>`;
+}
+
+function toggleMenu(){
+  document.getElementById('nav-menu').classList.toggle('open');
+  document.querySelector('.hamburger').classList.toggle('open');
+}
+function navGo(page,data){
+  document.getElementById('nav-menu').classList.remove('open');
+  document.querySelector('.hamburger').classList.remove('open');
+  go(page,data);
+}
 
 function go(page,data){
   document.querySelectorAll('[id^="page-"]').forEach(el=>el.classList.add('hidden'));
@@ -243,12 +325,12 @@ async function loadHome(){
       <div class="stat-card"><div class="num">${stats.companies}</div><div class="label">კომპანია</div></div>
       <div class="stat-card"><div class="num">${stats.published}</div><div class="label">გამოქვეყნებული</div></div>
       <div class="stat-card"><div class="num">${stats.reports}</div><div class="label">სულ რეპორტი</div></div>
-      <div class="stat-card"><div class="num" style="color:var(--danger)">${stats.blacklisted}</div><div class="label">შავ სიაში</div></div>
+      <div class="stat-card"><div class="num danger-num">${stats.blacklisted}</div><div class="label">შავ სიაში</div></div>
     </div>
     <div class="section">
       <div class="section-header">
         <h2>ბოლო რეპორტები<span class="count">(${reports.length})</span></h2>
-        <button class="btn btn-outline btn-sm" onclick="go('report')">გაგზავნე რეპორტი</button>
+        <button class="btn btn-primary btn-sm" onclick="go('report')">+ რეპორტი</button>
       </div>
       <div class="reports-grid">
         ${reports.length===0?emptyState('','ჯერ რეპორტი არ არის','პირველი იყავი!'):reports.map(r=>reportCard(r)).join('')}
@@ -262,11 +344,11 @@ function searchFromHome(){
 }
 
 function reportCard(r,showDispute){
-  const sevDots=Array.from({length:5},(_,i)=>`<div class="dot ${i<r.severity?'active':''}"></div>`).join('');
+  const stars=starsHTML(r.severity||0);
   const date=r.published_at?new Date(r.published_at).toLocaleDateString('ka-GE'):'';
   const screenshots=r.screenshots&&r.screenshots.length>0?`<div class="screenshots-row">${r.screenshots.map(s=>`<img src="${s}" onclick="openLightbox('${s.replace(/'/g,"\\'")}')" alt="სქრინშოტი">`).join('')}</div>`:'';
-  const disputeBtn=showDispute&&r.dispute_count===0?`<button class="btn btn-warning btn-sm" onclick="showDisputeModal(${r.id})" style="margin-top:8px">გასაჩივრება</button>`:'';
-  const disputed=showDispute&&r.dispute_count>0?'<span style="color:var(--warning);font-size:.85rem;font-weight:600;margin-top:8px;display:inline-block">გასაჩივრებულია</span>':'';
+  const disputeBtn=showDispute&&r.dispute_count===0?`<button class="btn btn-warning btn-sm" onclick="showDisputeModal(${r.id})" style="margin-top:10px">გასაჩივრება</button>`:'';
+  const disputed=showDispute&&r.dispute_count>0?'<span style="color:var(--warning);font-size:.85rem;font-weight:600;margin-top:10px;display:inline-block">გასაჩივრებულია</span>':'';
   return`<div class="report-card">
     <div class="rc-top">
       <div>
@@ -281,7 +363,7 @@ function reportCard(r,showDispute){
       <span>${date}</span>
       <span>${esc(r.reporter_name)}</span>
       ${r.amount?`<span class="amount">${r.amount} GEL</span>`:''}
-      <span class="severity-dots">${sevDots}</span>
+      ${stars}
     </div>
     ${disputeBtn}${disputed}
   </div>`;
@@ -296,7 +378,7 @@ async function loadCompanies(searchQuery){
       <div class="section-header">
         <h2>კომპანიები<span class="count">(${companies.length})</span></h2>
         <div class="search-box" style="max-width:320px">
-          <input type="text" placeholder="ძებნა..." id="comp-search" value="${esc(q)}" onkeydown="if(event.key==='Enter')loadCompanies(this.value)">
+          <input type="text" placeholder="ძებნა..." id="comp-search" value="${esc(q)}" style="background:var(--surface);color:var(--text);border-color:var(--border)" onkeydown="if(event.key==='Enter')loadCompanies(this.value)">
           <button onclick="loadCompanies(document.getElementById('comp-search').value)" style="padding:10px 18px">ძებნა</button>
         </div>
       </div>
@@ -386,7 +468,7 @@ async function loadCompanyProfile(id){
     </div>`;
 }
 
-// ─── REPORT FORM WITH SCREENSHOTS ─────────────
+// ─── REPORT FORM ──────────────────────────────
 
 function renderReportForm(){
   reportScreenshots=[];
@@ -431,7 +513,7 @@ function renderReportForm(){
           <div class="form-group"><label>ელ-ფოსტა *</label><input name="reporter_email" required type="email" placeholder="მაგ: example@mail.com"></div>
         </div>
         <div class="form-group"><label>ტელეფონი</label><input name="reporter_phone" placeholder="მაგ: 599123456"></div>
-        <div style="margin-top:24px;display:flex;gap:12px">
+        <div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap">
           <button type="submit" class="btn btn-primary">რეპორტის გაგზავნა</button>
           <button type="button" class="btn btn-outline" onclick="go('home')">გაუქმება</button>
         </div>
@@ -506,11 +588,8 @@ async function submitReport(e){
 // ─── COMPANY PORTAL ───────────────────────────
 
 function loadCompanyPortal(){
-  if(companyUser){
-    loadCompanyDashboard();
-  }else{
-    renderCompanyLoginPage();
-  }
+  if(companyUser)loadCompanyDashboard();
+  else renderCompanyLoginPage();
 }
 
 function renderCompanyLoginPage(){
@@ -521,8 +600,8 @@ function renderCompanyLoginPage(){
       <div class="portal-info">
         კომპანიის პორტალით შეგიძლია ნახო შენს კომპანიაზე გამოქვეყნებული რეპორტები და გაასაჩივრო ისინი. რეგისტრაციის შემდეგ ადმინი ვერიფიცირებს შენს კომპანიას.
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
-        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px">
+      <div class="portal-cards">
+        <div class="portal-card">
           <h3 style="margin-bottom:16px;font-size:1.1rem">შესვლა</h3>
           <form onsubmit="companyLogin(event)">
             <div class="form-group"><label>ელ-ფოსტა</label><input name="email" type="email" required placeholder="company@example.com"></div>
@@ -530,7 +609,7 @@ function renderCompanyLoginPage(){
             <button type="submit" class="btn btn-primary" style="width:100%">შესვლა</button>
           </form>
         </div>
-        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px">
+        <div class="portal-card">
           <h3 style="margin-bottom:16px;font-size:1.1rem">რეგისტრაცია</h3>
           <form onsubmit="companyRegister(event)">
             <div class="form-group"><label>კომპანიის სახელი *</label><input name="company_name" required placeholder="მაგ: ჩემი მაღაზია"></div>
@@ -540,7 +619,6 @@ function renderCompanyLoginPage(){
             <div class="form-group"><label>ტელეფონი</label><input name="contact_phone" placeholder="599123456"></div>
             <div class="form-group"><label>პაროლი *</label><input name="contact_password" type="password" required minlength="6" placeholder="მინ. 6 სიმბოლო"></div>
             <div class="form-group"><label>საიდენტიფიკაციო ნომერი</label><input name="tax_id" placeholder="მაგ: 123456789"></div>
-            <div class="form-group"><label>აღწერა</label><textarea name="description" rows="2" placeholder="მოკლედ აღწერეთ კომპანია..."></textarea></div>
             <button type="submit" class="btn btn-success" style="width:100%">რეგისტრაცია</button>
           </form>
         </div>
@@ -592,19 +670,17 @@ async function loadCompanyDashboard(){
               <h2>${esc(companyUser.name)}</h2>
               <div style="margin-top:8px;font-size:.9rem;color:var(--text2)">${esc(companyUser.company_email||'')}</div>
             </div>
-            <div style="display:flex;align-items:center;gap:12px">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
               <span class="trust-score ${cls}" style="font-size:1.2rem;padding:8px 16px">${sc.toFixed(1)} / 5.0</span>
               <button class="btn btn-outline btn-sm" onclick="companyLogout()">გასვლა</button>
             </div>
           </div>
         </div>
-
         <div class="section-header"><h2>რეპორტები შენს კომპანიაზე<span class="count">(${reports.length})</span></h2></div>
         ${reports.length===0?emptyState('','რეპორტი არ არის','შენს კომპანიაზე გამოქვეყნებული რეპორტი არ არის.'):`
           <div class="reports-grid" style="margin-bottom:32px">
             ${reports.map(r=>reportCard(r,true)).join('')}
           </div>`}
-
         ${disputes.length>0?`
           <div class="section-header"><h2>შენი გასაჩივრებები<span class="count">(${disputes.length})</span></h2></div>
           <div class="reports-grid">
@@ -643,7 +719,7 @@ function showDisputeModal(reportId){
         </div>
         <div class="screenshot-preview" id="dispute-preview"></div>
       </div>
-      <div style="display:flex;gap:12px;margin-top:16px">
+      <div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap">
         <button type="submit" class="btn btn-warning">გასაჩივრება</button>
         <button type="button" class="btn btn-outline" onclick="closeModal()">გაუქმება</button>
       </div>
@@ -754,6 +830,7 @@ async function loadAdminReports(status){
         <span>${esc(r.reporter_name)} (${esc(r.reporter_email)})</span>
         ${r.amount?`<span>${r.amount} GEL</span>`:''}
         <span>${new Date(r.created_at).toLocaleDateString('ka-GE')}</span>
+        ${starsHTML(r.severity||0)}
       </div>
     </div>`).join('');
 }
@@ -857,10 +934,7 @@ function emptyState(icon,title,sub){return`<div class="empty-state">${icon?`<div
 function toast(msg,type){const t=document.createElement('div');t.className='toast '+(type||'success');t.textContent=msg;document.getElementById('toast-container').appendChild(t);setTimeout(()=>t.remove(),4000);}
 function showModal(html){document.getElementById('modal-container').innerHTML=`<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`;}
 function closeModal(){document.getElementById('modal-container').innerHTML='';}
-
-function openLightbox(src){
-  document.getElementById('lightbox-container').innerHTML=`<div class="lightbox" onclick="closeLightbox()"><img src="${src}"></div>`;
-}
+function openLightbox(src){document.getElementById('lightbox-container').innerHTML=`<div class="lightbox" onclick="closeLightbox()"><img src="${src}"></div>`;}
 function closeLightbox(){document.getElementById('lightbox-container').innerHTML='';}
 
 go('home');
