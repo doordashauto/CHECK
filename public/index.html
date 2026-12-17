@@ -32,6 +32,8 @@ input,textarea,select{font-family:inherit;font-size:.95rem}
 .nav-links button:hover,.nav-links button.active{background:var(--primary-light);color:var(--primary)}
 .nav-links button.report-btn{background:var(--primary);color:#fff;font-weight:600}
 .nav-links button.report-btn:hover{background:var(--primary-dark)}
+.nav-links button.portal-btn{background:var(--success);color:#fff;font-weight:600}
+.nav-links button.portal-btn:hover{background:#059669}
 
 .hero{text-align:center;padding:72px 24px 48px;max-width:720px;margin:0 auto}
 .hero h1{font-size:2.4rem;font-weight:800;line-height:1.2;margin-bottom:16px}
@@ -68,6 +70,19 @@ input,textarea,select{font-family:inherit;font-size:.95rem}
 .severity-dots .dot.active{background:var(--danger)}
 .report-card .amount{font-weight:600;color:var(--text)}
 
+.screenshots-row{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.screenshots-row img{width:80px;height:60px;object-fit:cover;border-radius:6px;border:1px solid var(--border);cursor:pointer;transition:.2s}
+.screenshots-row img:hover{transform:scale(1.05);box-shadow:var(--shadow-lg)}
+
+.screenshot-preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.screenshot-preview .sp-item{position:relative;display:inline-block}
+.screenshot-preview .sp-item img{width:80px;height:60px;object-fit:cover;border-radius:6px;border:2px solid var(--border)}
+.screenshot-preview .sp-remove{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--danger);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid #fff}
+
+.file-upload{border:2px dashed var(--border);border-radius:var(--radius-sm);padding:20px;text-align:center;cursor:pointer;transition:.2s;color:var(--text3)}
+.file-upload:hover{border-color:var(--primary);color:var(--primary)}
+.file-upload input{display:none}
+
 .blacklist-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;background:#450a0a;color:#fca5a5;font-size:.78rem;font-weight:600}
 
 .companies-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
@@ -98,6 +113,7 @@ input,textarea,select{font-family:inherit;font-size:.95rem}
 .btn-danger{background:var(--danger);color:#fff}.btn-danger:hover{background:#dc2626}
 .btn-success{background:var(--success);color:#fff}.btn-success:hover{background:#059669}
 .btn-sm{padding:8px 16px;font-size:.85rem}
+.btn-warning{background:var(--warning);color:#fff}.btn-warning:hover{background:#d97706}
 
 .profile-header{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:32px;margin-bottom:24px;box-shadow:var(--shadow)}
 .profile-header .ph-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -119,6 +135,9 @@ input,textarea,select{font-family:inherit;font-size:.95rem}
 .modal{background:var(--surface);border-radius:var(--radius);padding:32px;max-width:500px;width:100%;box-shadow:var(--shadow-lg);max-height:90vh;overflow-y:auto}
 .modal h3{font-size:1.2rem;font-weight:700;margin-bottom:16px}
 
+.lightbox{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);z-index:300;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.lightbox img{max-width:90%;max-height:90%;border-radius:8px}
+
 .toast{position:fixed;bottom:24px;right:24px;padding:14px 24px;border-radius:var(--radius);color:#fff;font-weight:600;z-index:300;animation:slideIn .3s ease}
 .toast.success{background:var(--success)}.toast.error{background:var(--danger)}
 @keyframes slideIn{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
@@ -127,6 +146,8 @@ input,textarea,select{font-family:inherit;font-size:.95rem}
 .empty-state{text-align:center;padding:48px 24px;color:var(--text3)}
 .empty-state .icon{font-size:3rem;margin-bottom:12px}
 .empty-state h3{font-size:1.1rem;color:var(--text2);margin-bottom:8px}
+
+.portal-info{background:var(--primary-light);border:1px solid var(--primary);border-radius:var(--radius);padding:20px;margin-bottom:24px;color:var(--primary-dark);font-size:.9rem}
 
 @media(max-width:768px){
   .hero h1{font-size:1.6rem}
@@ -151,6 +172,7 @@ input,textarea,select{font-family:inherit;font-size:.95rem}
       <button onclick="go('companies')" data-page="companies">კომპანიები</button>
       <button onclick="go('blacklist')" data-page="blacklist">შავი სია</button>
       <button onclick="go('report')" class="report-btn">რეპორტი</button>
+      <button onclick="go('company-portal')" class="portal-btn" data-page="company-portal">კომპანიის პორტალი</button>
       <button onclick="go('admin-login')" data-page="admin">ადმინი</button>
     </div>
   </div>
@@ -161,12 +183,14 @@ input,textarea,select{font-family:inherit;font-size:.95rem}
 <div id="page-blacklist" class="hidden"></div>
 <div id="page-report" class="hidden"></div>
 <div id="page-company-profile" class="hidden"></div>
+<div id="page-company-portal" class="hidden"></div>
 <div id="page-admin" class="hidden"></div>
 
 <footer class="footer">SHOPCHECK.GE</footer>
 
 <div id="modal-container"></div>
 <div id="toast-container"></div>
+<div id="lightbox-container"></div>
 
 <script>
 const API='';
@@ -174,6 +198,11 @@ let currentPage='home';
 let adminPassword='';
 let adminLoggedIn=false;
 let adminTab='pending';
+
+// Company portal state
+let companyUser=null; // {id, name, ...}
+let reportScreenshots=[]; // base64 array for report form
+let disputeScreenshots=[]; // base64 for dispute form
 
 function go(page,data){
   document.querySelectorAll('[id^="page-"]').forEach(el=>el.classList.add('hidden'));
@@ -188,6 +217,7 @@ function go(page,data){
   else if(page==='blacklist')loadBlacklist();
   else if(page==='report')renderReportForm();
   else if(page==='company-profile')loadCompanyProfile(data);
+  else if(page==='company-portal')loadCompanyPortal();
   else if(page==='admin')loadAdmin();
   else if(page==='admin-login')showAdminLogin();
   window.scrollTo(0,0);
@@ -221,7 +251,7 @@ async function loadHome(){
         <button class="btn btn-outline btn-sm" onclick="go('report')">გაგზავნე რეპორტი</button>
       </div>
       <div class="reports-grid">
-        ${reports.length===0?emptyState('','ჯერ რეპორტი არ არის','პირველი იყავი!'):reports.map(reportCard).join('')}
+        ${reports.length===0?emptyState('','ჯერ რეპორტი არ არის','პირველი იყავი!'):reports.map(r=>reportCard(r)).join('')}
       </div>
     </div>`;
 }
@@ -231,9 +261,12 @@ function searchFromHome(){
   if(q)go('companies',q);
 }
 
-function reportCard(r){
+function reportCard(r,showDispute){
   const sevDots=Array.from({length:5},(_,i)=>`<div class="dot ${i<r.severity?'active':''}"></div>`).join('');
   const date=r.published_at?new Date(r.published_at).toLocaleDateString('ka-GE'):'';
+  const screenshots=r.screenshots&&r.screenshots.length>0?`<div class="screenshots-row">${r.screenshots.map(s=>`<img src="${s}" onclick="openLightbox('${s.replace(/'/g,"\\'")}')" alt="სქრინშოტი">`).join('')}</div>`:'';
+  const disputeBtn=showDispute&&r.dispute_count===0?`<button class="btn btn-warning btn-sm" onclick="showDisputeModal(${r.id})" style="margin-top:8px">გასაჩივრება</button>`:'';
+  const disputed=showDispute&&r.dispute_count>0?'<span style="color:var(--warning);font-size:.85rem;font-weight:600;margin-top:8px;display:inline-block">გასაჩივრებულია</span>':'';
   return`<div class="report-card">
     <div class="rc-top">
       <div>
@@ -243,12 +276,14 @@ function reportCard(r){
       <span class="report-type-badge">${esc(r.report_type)}</span>
     </div>
     <div class="description">${esc(r.description)}</div>
+    ${screenshots}
     <div class="meta">
       <span>${date}</span>
       <span>${esc(r.reporter_name)}</span>
       ${r.amount?`<span class="amount">${r.amount} GEL</span>`:''}
       <span class="severity-dots">${sevDots}</span>
     </div>
+    ${disputeBtn}${disputed}
   </div>`;
 }
 
@@ -330,7 +365,7 @@ async function loadCompanyProfile(id){
       </div>
       <div class="section-header"><h2>რეპორტები<span class="count">(${reports.length})</span></h2></div>
       <div class="reports-grid" style="margin-bottom:32px">
-        ${reports.length===0?emptyState('','ამ კომპანიაზე რეპორტი არ არის'):reports.map(reportCard).join('')}
+        ${reports.length===0?emptyState('','ამ კომპანიაზე რეპორტი არ არის'):reports.map(r=>reportCard(r)).join('')}
       </div>
       ${disputes.length>0?`
         <div class="section-header"><h2>გასაჩივრებები<span class="count">(${disputes.length})</span></h2></div>
@@ -342,6 +377,7 @@ async function loadCompanyProfile(id){
             </div>
             <div class="description">${esc(d.dispute_text)}</div>
             ${d.evidence_note?`<div class="meta"><span>${esc(d.evidence_note)}</span></div>`:''}
+            ${d.screenshots&&d.screenshots.length>0?`<div class="screenshots-row">${d.screenshots.map(s=>`<img src="${s}" onclick="openLightbox('${s.replace(/'/g,"\\'")}')" alt="მტკიცებულება">`).join('')}</div>`:''}
           </div>`).join('')}
         </div>`:''}
       <div style="margin-top:24px">
@@ -350,7 +386,10 @@ async function loadCompanyProfile(id){
     </div>`;
 }
 
+// ─── REPORT FORM WITH SCREENSHOTS ─────────────
+
 function renderReportForm(){
+  reportScreenshots=[];
   document.getElementById('page-report').innerHTML=`
     <div class="form-page">
       <h2>გაგზავნე რეპორტი</h2>
@@ -377,7 +416,15 @@ function renderReportForm(){
           </div>
         </div>
         <div class="form-group"><label>შეკვეთის თარიღი</label><input name="order_date" type="date"></div>
-        <div class="form-group"><label>დამატებითი მტკიცებულება</label><textarea name="evidence_note" rows="2" placeholder="მაგ: სქრინშოტი მიმოწერისა..."></textarea></div>
+        <div class="form-group">
+          <label>სქრინშოტები / მტკიცებულებები (მაქს. 3)</label>
+          <div class="file-upload" onclick="document.getElementById('report-files').click()">
+            📷 დააჭირე ან ჩააგდე ფოტოები აქ
+            <input type="file" id="report-files" accept="image/*" multiple onchange="handleReportFiles(this.files)">
+          </div>
+          <div class="screenshot-preview" id="report-preview"></div>
+        </div>
+        <div class="form-group"><label>დამატებითი მტკიცებულება (ტექსტი)</label><textarea name="evidence_note" rows="2" placeholder="მაგ: მიმოწერის დეტალები..."></textarea></div>
         <hr style="margin:24px 0;border:0;border-top:1px solid var(--border)">
         <div class="form-row">
           <div class="form-group"><label>შენი სახელი *</label><input name="reporter_name" required placeholder="მაგ: გიორგი"></div>
@@ -392,19 +439,256 @@ function renderReportForm(){
     </div>`;
 }
 
+async function handleReportFiles(files){
+  const remaining=3-reportScreenshots.length;
+  if(remaining<=0){toast('მაქსიმუმ 3 სქრინშოტი','error');return;}
+  const toProcess=Array.from(files).slice(0,remaining);
+  for(const file of toProcess){
+    if(file.size>5*1024*1024){toast('ფაილი ზედმეტად დიდია (მაქს. 5MB)','error');continue;}
+    const b64=await resizeAndCompress(file,1200,0.8);
+    reportScreenshots.push(b64);
+  }
+  renderReportPreview();
+}
+
+function renderReportPreview(){
+  const container=document.getElementById('report-preview');
+  if(!container)return;
+  container.innerHTML=reportScreenshots.map((s,i)=>`<div class="sp-item"><img src="${s}"><div class="sp-remove" onclick="removeReportScreenshot(${i})">✕</div></div>`).join('');
+}
+
+function removeReportScreenshot(i){
+  reportScreenshots.splice(i,1);
+  renderReportPreview();
+}
+
+function resizeAndCompress(file,maxSize,quality){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const img=new Image();
+      img.onload=()=>{
+        const canvas=document.createElement('canvas');
+        let w=img.width,h=img.height;
+        if(w>maxSize||h>maxSize){
+          if(w>h){h=Math.round(h*maxSize/w);w=maxSize;}
+          else{w=Math.round(w*maxSize/h);h=maxSize;}
+        }
+        canvas.width=w;canvas.height=h;
+        const ctx=canvas.getContext('2d');
+        ctx.drawImage(img,0,0,w,h);
+        resolve(canvas.toDataURL('image/jpeg',quality));
+      };
+      img.onerror=reject;
+      img.src=e.target.result;
+    };
+    reader.onerror=reject;
+    reader.readAsDataURL(file);
+  });
+}
+
 async function submitReport(e){
   e.preventDefault();
   const fd=new FormData(e.target);
   const data=Object.fromEntries(fd);
   if(data.amount)data.amount=Number(data.amount);
+  if(reportScreenshots.length>0)data.screenshots=reportScreenshots;
   try{
     const res=await fetch(API+'/api/reports',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
     const json=await res.json();
     if(!res.ok)throw new Error(json.error||'Error');
     toast('რეპორტი წარმატებით გაიგზავნა! ადმინი განიხილავს.','success');
+    reportScreenshots=[];
     go('home');
   }catch(err){toast(err.message,'error');}
 }
+
+// ─── COMPANY PORTAL ───────────────────────────
+
+function loadCompanyPortal(){
+  if(companyUser){
+    loadCompanyDashboard();
+  }else{
+    renderCompanyLoginPage();
+  }
+}
+
+function renderCompanyLoginPage(){
+  document.getElementById('page-company-portal').innerHTML=`
+    <div class="form-page">
+      <h2>კომპანიის პორტალი</h2>
+      <p class="subtitle">შედი ან დარეგისტრირდი, რომ გაასაჩივრო რეპორტები შენს კომპანიაზე.</p>
+      <div class="portal-info">
+        კომპანიის პორტალით შეგიძლია ნახო შენს კომპანიაზე გამოქვეყნებული რეპორტები და გაასაჩივრო ისინი. რეგისტრაციის შემდეგ ადმინი ვერიფიცირებს შენს კომპანიას.
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px">
+          <h3 style="margin-bottom:16px;font-size:1.1rem">შესვლა</h3>
+          <form onsubmit="companyLogin(event)">
+            <div class="form-group"><label>ელ-ფოსტა</label><input name="email" type="email" required placeholder="company@example.com"></div>
+            <div class="form-group"><label>პაროლი</label><input name="password" type="password" required placeholder="პაროლი"></div>
+            <button type="submit" class="btn btn-primary" style="width:100%">შესვლა</button>
+          </form>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px">
+          <h3 style="margin-bottom:16px;font-size:1.1rem">რეგისტრაცია</h3>
+          <form onsubmit="companyRegister(event)">
+            <div class="form-group"><label>კომპანიის სახელი *</label><input name="company_name" required placeholder="მაგ: ჩემი მაღაზია"></div>
+            <div class="form-group"><label>ვებსაიტი</label><input name="company_website" placeholder="მაგ: myshop.ge"></div>
+            <div class="form-group"><label>საკონტაქტო სახელი *</label><input name="contact_name" required placeholder="სახელი გვარი"></div>
+            <div class="form-group"><label>ელ-ფოსტა *</label><input name="contact_email" type="email" required placeholder="company@example.com"></div>
+            <div class="form-group"><label>ტელეფონი</label><input name="contact_phone" placeholder="599123456"></div>
+            <div class="form-group"><label>პაროლი *</label><input name="contact_password" type="password" required minlength="6" placeholder="მინ. 6 სიმბოლო"></div>
+            <div class="form-group"><label>საიდენტიფიკაციო ნომერი</label><input name="tax_id" placeholder="მაგ: 123456789"></div>
+            <div class="form-group"><label>აღწერა</label><textarea name="description" rows="2" placeholder="მოკლედ აღწერეთ კომპანია..."></textarea></div>
+            <button type="submit" class="btn btn-success" style="width:100%">რეგისტრაცია</button>
+          </form>
+        </div>
+      </div>
+    </div>`;
+}
+
+async function companyLogin(e){
+  e.preventDefault();
+  const fd=new FormData(e.target);
+  const data=Object.fromEntries(fd);
+  try{
+    const res=await fetch(API+'/api/company/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const json=await res.json();
+    if(!res.ok)throw new Error(json.error||'შესვლა ვერ მოხერხდა');
+    companyUser=json.company;
+    toast('წარმატებით შეხვედი!','success');
+    loadCompanyDashboard();
+  }catch(err){toast(err.message,'error');}
+}
+
+async function companyRegister(e){
+  e.preventDefault();
+  const fd=new FormData(e.target);
+  const data=Object.fromEntries(fd);
+  try{
+    const res=await fetch(API+'/api/company-register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const json=await res.json();
+    if(!res.ok)throw new Error(json.error||'რეგისტრაცია ვერ მოხერხდა');
+    toast('რეგისტრაცია გაიგზავნა! ადმინი განიხილავს და ვერიფიცირებს.','success');
+    e.target.reset();
+  }catch(err){toast(err.message,'error');}
+}
+
+async function loadCompanyDashboard(){
+  if(!companyUser)return renderCompanyLoginPage();
+  try{
+    const res=await fetch(API+`/api/company/${companyUser.id}/reports`).then(r=>r.json());
+    const reports=res.reports||[];
+    const disputes=res.disputes||[];
+    const sc=Number(companyUser.trust_score);
+    const cls=sc<=2.5?'low':sc<=3.5?'mid':'high';
+
+    document.getElementById('page-company-portal').innerHTML=`
+      <div class="section" style="padding-top:32px">
+        <div class="profile-header">
+          <div class="ph-top">
+            <div>
+              <h2>${esc(companyUser.name)}</h2>
+              <div style="margin-top:8px;font-size:.9rem;color:var(--text2)">${esc(companyUser.company_email||'')}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <span class="trust-score ${cls}" style="font-size:1.2rem;padding:8px 16px">${sc.toFixed(1)} / 5.0</span>
+              <button class="btn btn-outline btn-sm" onclick="companyLogout()">გასვლა</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-header"><h2>რეპორტები შენს კომპანიაზე<span class="count">(${reports.length})</span></h2></div>
+        ${reports.length===0?emptyState('','რეპორტი არ არის','შენს კომპანიაზე გამოქვეყნებული რეპორტი არ არის.'):`
+          <div class="reports-grid" style="margin-bottom:32px">
+            ${reports.map(r=>reportCard(r,true)).join('')}
+          </div>`}
+
+        ${disputes.length>0?`
+          <div class="section-header"><h2>შენი გასაჩივრებები<span class="count">(${disputes.length})</span></h2></div>
+          <div class="reports-grid">
+            ${disputes.map(d=>`<div class="report-card" style="border-left:3px solid var(--warning)">
+              <div class="rc-top">
+                <div><strong>${esc(d.report_type||d.company_name||'')}</strong> — გასაჩივრება</div>
+                <span class="status-badge ${d.status}">${d.status==='pending'?'განიხილება':d.status}</span>
+              </div>
+              <div class="description">${esc(d.dispute_text)}</div>
+              ${d.evidence_note?`<div class="meta"><span>${esc(d.evidence_note)}</span></div>`:''}
+              ${d.screenshots&&d.screenshots.length>0?`<div class="screenshots-row">${d.screenshots.map(s=>`<img src="${s}" onclick="openLightbox('${s.replace(/'/g,"\\'")}')" alt="მტკიცებულება">`).join('')}</div>`:''}
+            </div>`).join('')}
+          </div>`:''}
+      </div>`;
+  }catch(err){toast('მონაცემების ჩატვირთვა ვერ მოხერხდა','error');}
+}
+
+function companyLogout(){
+  companyUser=null;
+  toast('გამოხვედი','success');
+  renderCompanyLoginPage();
+}
+
+function showDisputeModal(reportId){
+  disputeScreenshots=[];
+  showModal(`<h3>რეპორტის გასაჩივრება</h3>
+    <p style="color:var(--text2);font-size:.9rem;margin-bottom:16px">აღწერე რატომ არის რეპორტი არასწორი ან უსამართლო.</p>
+    <form onsubmit="submitDispute(event,${reportId})">
+      <div class="form-group"><label>გასაჩივრების ტექსტი *</label><textarea name="dispute_text" required rows="4" placeholder="დეტალურად აღწერე..."></textarea></div>
+      <div class="form-group"><label>დამატებითი მტკიცებულება</label><textarea name="evidence_note" rows="2" placeholder="მაგ: მიმოწერის სქრინშოტი..."></textarea></div>
+      <div class="form-group">
+        <label>სქრინშოტები (მაქს. 3)</label>
+        <div class="file-upload" onclick="document.getElementById('dispute-files').click()">
+          📷 ფოტოების ატვირთვა
+          <input type="file" id="dispute-files" accept="image/*" multiple onchange="handleDisputeFiles(this.files)">
+        </div>
+        <div class="screenshot-preview" id="dispute-preview"></div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:16px">
+        <button type="submit" class="btn btn-warning">გასაჩივრება</button>
+        <button type="button" class="btn btn-outline" onclick="closeModal()">გაუქმება</button>
+      </div>
+    </form>`);
+}
+
+async function handleDisputeFiles(files){
+  const remaining=3-disputeScreenshots.length;
+  if(remaining<=0){toast('მაქსიმუმ 3 სქრინშოტი','error');return;}
+  const toProcess=Array.from(files).slice(0,remaining);
+  for(const file of toProcess){
+    if(file.size>5*1024*1024){toast('ფაილი ზედმეტად დიდია (მაქს. 5MB)','error');continue;}
+    const b64=await resizeAndCompress(file,1200,0.8);
+    disputeScreenshots.push(b64);
+  }
+  const container=document.getElementById('dispute-preview');
+  if(container)container.innerHTML=disputeScreenshots.map((s,i)=>`<div class="sp-item"><img src="${s}"><div class="sp-remove" onclick="removeDisputeScreenshot(${i})">✕</div></div>`).join('');
+}
+
+function removeDisputeScreenshot(i){
+  disputeScreenshots.splice(i,1);
+  const container=document.getElementById('dispute-preview');
+  if(container)container.innerHTML=disputeScreenshots.map((s,j)=>`<div class="sp-item"><img src="${s}"><div class="sp-remove" onclick="removeDisputeScreenshot(${j})">✕</div></div>`).join('');
+}
+
+async function submitDispute(e,reportId){
+  e.preventDefault();
+  if(!companyUser)return toast('ჯერ შედი კომპანიის პორტალში','error');
+  const fd=new FormData(e.target);
+  const data=Object.fromEntries(fd);
+  data.report_id=reportId;
+  data.company_id=companyUser.id;
+  if(disputeScreenshots.length>0)data.screenshots=disputeScreenshots;
+  try{
+    const res=await fetch(API+'/api/disputes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const json=await res.json();
+    if(!res.ok)throw new Error(json.error||'გასაჩივრება ვერ მოხერხდა');
+    toast('გასაჩივრება გაიგზავნა!','success');
+    disputeScreenshots=[];
+    closeModal();
+    loadCompanyDashboard();
+  }catch(err){toast(err.message,'error');}
+}
+
+// ─── ADMIN ────────────────────────────────────
 
 function showAdminLogin(){
   if(adminLoggedIn)return go('admin');
@@ -465,6 +749,7 @@ async function loadAdminReports(status){
         </div>
       </div>
       <div style="color:var(--text2);font-size:.9rem;margin:12px 0">${esc(r.description)}</div>
+      ${r.screenshots&&r.screenshots.length>0?`<div class="screenshots-row">${r.screenshots.map(s=>`<img src="${s}" onclick="openLightbox('${s.replace(/'/g,"\\'")}')" alt="სქრინშოტი">`).join('')}</div>`:''}
       <div class="meta" style="font-size:.82rem;color:var(--text3)">
         <span>${esc(r.reporter_name)} (${esc(r.reporter_email)})</span>
         ${r.amount?`<span>${r.amount} GEL</span>`:''}
@@ -503,6 +788,7 @@ async function loadAdminDisputes(){
       <div style="color:var(--text2);font-size:.9rem;margin:8px 0"><strong>რეპორტი:</strong> ${esc(d.report_desc||'')}</div>
       <div style="font-size:.9rem;margin:8px 0"><strong>გასაჩივრება:</strong> ${esc(d.dispute_text)}</div>
       ${d.evidence_note?`<div style="font-size:.85rem;color:var(--text3)">${esc(d.evidence_note)}</div>`:''}
+      ${d.screenshots&&d.screenshots.length>0?`<div class="screenshots-row">${d.screenshots.map(s=>`<img src="${s}" onclick="openLightbox('${s.replace(/'/g,"\\'")}')" alt="მტკიცებულება">`).join('')}</div>`:''}
     </div>`).join('');
 }
 
@@ -564,11 +850,18 @@ async function toggleBlacklist(id,blacklist){
   }catch(err){toast(err.message,'error');}
 }
 
+// ─── UTILS ────────────────────────────────────
+
 function esc(s){if(!s)return'';const d=document.createElement('div');d.textContent=String(s);return d.innerHTML;}
 function emptyState(icon,title,sub){return`<div class="empty-state">${icon?`<div class="icon">${icon}</div>`:''}<h3>${title||''}</h3>${sub?`<p>${sub}</p>`:''}</div>`;}
 function toast(msg,type){const t=document.createElement('div');t.className='toast '+(type||'success');t.textContent=msg;document.getElementById('toast-container').appendChild(t);setTimeout(()=>t.remove(),4000);}
 function showModal(html){document.getElementById('modal-container').innerHTML=`<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`;}
 function closeModal(){document.getElementById('modal-container').innerHTML='';}
+
+function openLightbox(src){
+  document.getElementById('lightbox-container').innerHTML=`<div class="lightbox" onclick="closeLightbox()"><img src="${src}"></div>`;
+}
+function closeLightbox(){document.getElementById('lightbox-container').innerHTML='';}
 
 go('home');
 </script>

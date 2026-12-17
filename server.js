@@ -13,7 +13,7 @@ const ADMIN_PASS = process.env.ADMIN_PASSWORD || 'shopcheck2024';
 
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(cors());
-app.use(express.json({ limit: '5mb' }));
+app.use(express.json({ limit: '10mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 const pool = process.env.DATABASE_URL
@@ -60,12 +60,16 @@ async function initDB() {
         is_verified BOOLEAN DEFAULT FALSE,
         company_email VARCHAR(255),
         company_phone VARCHAR(100),
+        company_password VARCHAR(255),
         registered_at TIMESTAMP,
         verified_at TIMESTAMP,
         is_demo BOOLEAN DEFAULT FALSE,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
     `);
+
+    // Add company_password column if missing (for existing DBs)
+    await pool.query(`ALTER TABLE companies ADD COLUMN IF NOT EXISTS company_password VARCHAR(255)`);
 
     // Reports table — the core of the platform
     await pool.query(`
@@ -102,11 +106,15 @@ async function initDB() {
         company_id INTEGER REFERENCES companies(id) ON DELETE CASCADE,
         dispute_text TEXT NOT NULL,
         evidence_note TEXT,
+        screenshots TEXT[],
         status VARCHAR(40) DEFAULT 'pending',
         admin_decision TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
     `);
+
+    // Add screenshots column to disputes if missing
+    await pool.query(`ALTER TABLE disputes ADD COLUMN IF NOT EXISTS screenshots TEXT[]`);
 
     // Company registration requests
     await pool.query(`
@@ -117,12 +125,16 @@ async function initDB() {
         contact_name VARCHAR(150) NOT NULL,
         contact_email VARCHAR(200) NOT NULL,
         contact_phone VARCHAR(100),
+        contact_password VARCHAR(255),
         tax_id VARCHAR(100),
         description TEXT,
         status VARCHAR(40) DEFAULT 'pending',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
     `);
+
+    // Add contact_password column if missing
+    await pool.query(`ALTER TABLE company_registrations ADD COLUMN IF NOT EXISTS contact_password VARCHAR(255)`);
 
     console.log('SHOPCHECK PostgreSQL tables ready.');
   } catch (err) {
@@ -141,19 +153,20 @@ async function seedDemoData() {
 
     const companies = [
       { name:'სმარტ დილი (სადემო)', website:'smartdeal-demo.ge', facebook:'facebook.com/smartdeal.demo', category:'ონლაინ მაღაზიები', trust_score:2.1, total_reports:4, approved_reports:3, is_blacklisted:true, blacklist_reason:'3+ დადასტურებული საჩივარი', is_demo:true },
-      { name:'ტექნოპლუსი (სადემო)', website:'technoplus-demo.ge', facebook:'facebook.com/technoplus.demo', category:'ტექნიკა და ელექტრონიკა', trust_score:4.5, total_reports:1, approved_reports:0, is_registered:true, is_verified:true, is_demo:true },
+      { name:'ტექნოპლუსი (სადემო)', website:'technoplus-demo.ge', facebook:'facebook.com/technoplus.demo', category:'ტექნიკა და ელექტრონიკა', trust_score:4.5, total_reports:1, approved_reports:0, is_registered:true, is_verified:true, company_email:'info@technoplus-demo.ge', company_password:'demo123', is_demo:true },
       { name:'კომფორტ ჰაუსი (სადემო)', website:'comforthouse-demo.ge', category:'ავეჯი და სახლის ნივთები', trust_score:2.8, total_reports:3, approved_reports:2, is_demo:true },
       { name:'მასტერ ბილდ (სადემო)', category:'სამშენებლო და სარემონტო', trust_score:1.5, total_reports:5, approved_reports:4, is_blacklisted:true, blacklist_reason:'მრავალჯერადი თაღლითობის საჩივრები', is_demo:true },
       { name:'სტილ ჰაბი (სადემო)', website:'stylehub-demo.ge', facebook:'facebook.com/stylehub.demo', category:'ტანსაცმელი და ფეხსაცმელი', trust_score:3.5, total_reports:2, approved_reports:1, is_registered:true, is_demo:true },
-      { name:'გემოს სახლი (სადემო)', website:'gemossakhli-demo.ge', category:'რესტორნები და კვება', trust_score:4.8, total_reports:0, approved_reports:0, is_registered:true, is_verified:true, is_demo:true },
+      { name:'გემოს სახლი (სადემო)', website:'gemossakhli-demo.ge', category:'რესტორნები და კვება', trust_score:4.8, total_reports:0, approved_reports:0, is_registered:true, is_verified:true, company_email:'info@gemossakhli-demo.ge', company_password:'demo123', is_demo:true },
     ];
 
     for (const c of companies) {
       await pool.query(
-        `INSERT INTO companies (name,website,facebook,category,trust_score,total_reports,approved_reports,is_blacklisted,blacklist_reason,is_registered,is_verified,is_demo,blacklisted_at)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+        `INSERT INTO companies (name,website,facebook,category,trust_score,total_reports,approved_reports,is_blacklisted,blacklist_reason,is_registered,is_verified,company_email,company_password,is_demo,blacklisted_at)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
         [c.name, c.website||null, c.facebook||null, c.category||null, c.trust_score, c.total_reports, c.approved_reports,
-         c.is_blacklisted||false, c.blacklist_reason||null, c.is_registered||false, c.is_verified||false, c.is_demo,
+         c.is_blacklisted||false, c.blacklist_reason||null, c.is_registered||false, c.is_verified||false,
+         c.company_email||null, c.company_password||null, c.is_demo,
          c.is_blacklisted ? new Date() : null]
       );
     }
@@ -183,14 +196,12 @@ async function seedDemoData() {
     }
 
     // Demo dispute
+    await pool.query(`ALTER TABLE disputes ADD COLUMN IF NOT EXISTS is_demo BOOLEAN DEFAULT FALSE`);
     await pool.query(
       `INSERT INTO disputes (report_id,company_id,dispute_text,evidence_note,status,is_demo)
        VALUES (9,5,$1,$2,'pending',TRUE)`,
       ['ეს არასწორი ინფორმაციაა. მომხმარებელს შევთავაზეთ პროდუქტის შეცვლა ან თანხის სრულად დაბრუნება. მომხმარებელმა არჩია შეცვლა და ახალი პროდუქტი გავუგზავნეთ.', 'გვაქვს მიმოწერის სკრინშოტები და ახალი მიწოდების ქვითარი.']
     );
-
-    // Add is_demo column to disputes if missing
-    await pool.query(`ALTER TABLE disputes ADD COLUMN IF NOT EXISTS is_demo BOOLEAN DEFAULT FALSE`);
 
     console.log('Demo data seeded successfully.');
   } catch (err) {
@@ -201,8 +212,6 @@ async function seedDemoData() {
 // ─── HELPER: recalculate company score ────────
 
 function calculateTrustScore(approvedReports, severity) {
-  // Start at 5.0, deduct based on reports
-  // Each approved report with severity deducts points
   if (approvedReports === 0) return 5.0;
   const baseDeduction = approvedReports * 0.6;
   const severityPenalty = (severity || 3) * 0.1;
@@ -255,7 +264,6 @@ app.get('/api/reports', async (req, res) => {
     let q = 'SELECT * FROM reports WHERE 1=1';
     const params = [];
     if (status === 'pending' || status === 'rejected') {
-      // These only via admin
       return res.json({ data: [] });
     }
     q += ` AND status='approved'`;
@@ -277,6 +285,12 @@ app.post('/api/reports', async (req, res) => {
   }
   if (!pool) return res.status(503).json({ error: 'Database not connected' });
   try {
+    // Validate screenshots — max 3, each must be a data URL
+    let validScreenshots = null;
+    if (screenshots && Array.isArray(screenshots) && screenshots.length > 0) {
+      validScreenshots = screenshots.slice(0, 3).filter(s => typeof s === 'string' && s.startsWith('data:image/'));
+    }
+
     // Try to find or create the company
     let companyId = null;
     const existing = await pool.query('SELECT id FROM companies WHERE LOWER(name)=LOWER($1) LIMIT 1', [company_name.trim()]);
@@ -293,7 +307,7 @@ app.post('/api/reports', async (req, res) => {
     const result = await pool.query(
       `INSERT INTO reports (company_id,company_name,company_website,report_type,description,order_date,payment_method,amount,screenshots,evidence_note,reporter_name,reporter_email,reporter_phone,status)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'pending') RETURNING *`,
-      [companyId, company_name.trim(), company_website?.trim()||null, report_type.trim(), description.trim(), order_date||null, payment_method?.trim()||null, amount||null, screenshots||null, evidence_note?.trim()||null, reporter_name.trim(), reporter_email.trim(), reporter_phone?.trim()||null]
+      [companyId, company_name.trim(), company_website?.trim()||null, report_type.trim(), description.trim(), order_date||null, payment_method?.trim()||null, amount||null, validScreenshots, evidence_note?.trim()||null, reporter_name.trim(), reporter_email.trim(), reporter_phone?.trim()||null]
     );
     res.status(201).json({ data: result.rows[0] });
   } catch (err) {
@@ -345,21 +359,35 @@ app.get('/api/stats', async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// ── PUBLIC: Company submits dispute ──
+// ── PUBLIC: Company submits dispute (requires company auth) ──
 app.post('/api/disputes', async (req, res) => {
-  const { report_id, company_id, dispute_text, evidence_note } = req.body;
+  const { report_id, company_id, dispute_text, evidence_note, screenshots } = req.body;
   if (!report_id || !company_id || !dispute_text?.trim()) return res.status(400).json({ error: 'აუცილებელი ველებია: report_id, company_id, dispute_text' });
   if (!pool) return res.status(503).json({ error: 'Database not connected' });
   try {
-    // Company must be registered
+    // Company must be registered and verified
     const comp = await pool.query('SELECT is_registered,is_verified FROM companies WHERE id=$1', [company_id]);
     if (comp.rows.length === 0) return res.status(404).json({ error: 'კომპანია ვერ მოიძებნა' });
     if (!comp.rows[0].is_registered) return res.status(403).json({ error: 'გასაჩივრებისთვის საჭიროა კომპანიის რეგისტრაცია და ვერიფიკაცია' });
     if (!comp.rows[0].is_verified) return res.status(403).json({ error: 'გასაჩივრებისთვის საჭიროა კომპანიის ვერიფიკაცია' });
 
+    // Check the report actually belongs to this company
+    const reportCheck = await pool.query('SELECT company_id FROM reports WHERE id=$1', [report_id]);
+    if (reportCheck.rows.length === 0) return res.status(404).json({ error: 'რეპორტი ვერ მოიძებნა' });
+    if (reportCheck.rows[0].company_id !== company_id) return res.status(403).json({ error: 'ეს რეპორტი თქვენს კომპანიას არ ეხება' });
+
+    // Check if already disputed
+    const existingDispute = await pool.query('SELECT id FROM disputes WHERE report_id=$1 AND company_id=$2', [report_id, company_id]);
+    if (existingDispute.rows.length > 0) return res.status(400).json({ error: 'ეს რეპორტი უკვე გასაჩივრებულია' });
+
+    let validScreenshots = null;
+    if (screenshots && Array.isArray(screenshots) && screenshots.length > 0) {
+      validScreenshots = screenshots.slice(0, 3).filter(s => typeof s === 'string' && s.startsWith('data:image/'));
+    }
+
     const result = await pool.query(
-      `INSERT INTO disputes (report_id,company_id,dispute_text,evidence_note,status) VALUES ($1,$2,$3,$4,'pending') RETURNING *`,
-      [report_id, company_id, dispute_text.trim(), evidence_note?.trim()||null]
+      `INSERT INTO disputes (report_id,company_id,dispute_text,evidence_note,screenshots,status) VALUES ($1,$2,$3,$4,$5,'pending') RETURNING *`,
+      [report_id, company_id, dispute_text.trim(), evidence_note?.trim()||null, validScreenshots]
     );
     res.status(201).json({ data: result.rows[0] });
   } catch (err) { res.status(500).json({ error: err.message }); }
@@ -367,15 +395,54 @@ app.post('/api/disputes', async (req, res) => {
 
 // ── PUBLIC: Company registration request ──
 app.post('/api/company-register', async (req, res) => {
-  const { company_name, company_website, contact_name, contact_email, contact_phone, tax_id, description } = req.body;
-  if (!company_name?.trim() || !contact_name?.trim() || !contact_email?.trim()) return res.status(400).json({ error: 'სავალდებულო ველები: კომპანიის სახელი, საკონტაქტო სახელი, ელ-ფოსტა' });
+  const { company_name, company_website, contact_name, contact_email, contact_phone, contact_password, tax_id, description } = req.body;
+  if (!company_name?.trim() || !contact_name?.trim() || !contact_email?.trim() || !contact_password?.trim()) {
+    return res.status(400).json({ error: 'სავალდებულო ველები: კომპანიის სახელი, საკონტაქტო სახელი, ელ-ფოსტა, პაროლი' });
+  }
+  if (contact_password.trim().length < 6) {
+    return res.status(400).json({ error: 'პაროლი მინიმუმ 6 სიმბოლო უნდა იყოს' });
+  }
   if (!pool) return res.status(503).json({ error: 'Database not connected' });
   try {
     const result = await pool.query(
-      `INSERT INTO company_registrations (company_name,company_website,contact_name,contact_email,contact_phone,tax_id,description) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
-      [company_name.trim(), company_website?.trim()||null, contact_name.trim(), contact_email.trim(), contact_phone?.trim()||null, tax_id?.trim()||null, description?.trim()||null]
+      `INSERT INTO company_registrations (company_name,company_website,contact_name,contact_email,contact_phone,contact_password,tax_id,description) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
+      [company_name.trim(), company_website?.trim()||null, contact_name.trim(), contact_email.trim(), contact_phone?.trim()||null, contact_password.trim(), tax_id?.trim()||null, description?.trim()||null]
     );
     res.status(201).json({ data: result.rows[0] });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// ── PUBLIC: Company login ──
+app.post('/api/company/login', async (req, res) => {
+  const { email, password } = req.body;
+  if (!email?.trim() || !password?.trim()) return res.status(400).json({ error: 'ელ-ფოსტა და პაროლი სავალდებულოა' });
+  if (!pool) return res.status(503).json({ error: 'Database not connected' });
+  try {
+    const result = await pool.query(
+      'SELECT id,name,website,company_email,is_verified,is_blacklisted,trust_score,approved_reports FROM companies WHERE company_email=LOWER($1) AND company_password=$2 AND is_registered=TRUE',
+      [email.trim().toLowerCase(), password.trim()]
+    );
+    if (result.rows.length === 0) return res.status(401).json({ error: 'ელ-ფოსტა ან პაროლი არასწორია, ან კომპანია არ არის რეგისტრირებული' });
+    const company = result.rows[0];
+    if (!company.is_verified) return res.status(403).json({ error: 'თქვენი კომპანია ჯერ არ არის ვერიფიცირებული. გთხოვთ მოიცადოთ ადმინის დადასტურება.' });
+    res.json({ success: true, company });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// ── PUBLIC: Company get own reports ──
+app.get('/api/company/:id/reports', async (req, res) => {
+  const id = Number(req.params.id);
+  if (!pool || !Number.isInteger(id)) return res.status(400).json({ error: 'Invalid id' });
+  try {
+    const reports = await pool.query(
+      "SELECT r.*, (SELECT COUNT(*)::int FROM disputes d WHERE d.report_id=r.id AND d.company_id=$1) AS dispute_count FROM reports r WHERE r.company_id=$1 AND r.status='approved' ORDER BY r.published_at DESC",
+      [id]
+    );
+    const disputes = await pool.query(
+      'SELECT d.*,r.report_type,r.company_name FROM disputes d JOIN reports r ON r.id=d.report_id WHERE d.company_id=$1 ORDER BY d.created_at DESC',
+      [id]
+    );
+    res.json({ reports: reports.rows, disputes: disputes.rows });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
@@ -406,7 +473,6 @@ app.post('/api/admin/reports/:id/approve', adminAuth, async (req, res) => {
       [id, admin_notes||null, severity||null]
     );
     if (result.rows.length === 0) return res.status(404).json({ error: 'Report not found or already processed' });
-    // Recalculate company score
     if (result.rows[0].company_id) await recalcCompanyScore(result.rows[0].company_id);
     res.json({ data: result.rows[0] });
   } catch (err) { res.status(500).json({ error: err.message }); }
@@ -467,7 +533,7 @@ app.get('/api/admin/registrations', adminAuth, async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// Admin: approve company registration
+// Admin: approve company registration — creates/updates company with password
 app.post('/api/admin/registrations/:id/approve', adminAuth, async (req, res) => {
   const id = Number(req.params.id);
   if (!pool) return res.status(503).json({ error: 'DB not connected' });
@@ -480,9 +546,12 @@ app.post('/api/admin/registrations/:id/approve', adminAuth, async (req, res) => 
     let compId;
     if (comp.rows.length > 0) {
       compId = comp.rows[0].id;
-      await pool.query('UPDATE companies SET is_registered=TRUE, is_verified=TRUE, company_email=$2, company_phone=$3, registered_at=NOW(), verified_at=NOW() WHERE id=$1', [compId, r.contact_email, r.contact_phone]);
+      await pool.query('UPDATE companies SET is_registered=TRUE, is_verified=TRUE, company_email=LOWER($2), company_phone=$3, company_password=$4, registered_at=NOW(), verified_at=NOW() WHERE id=$1',
+        [compId, r.contact_email, r.contact_phone, r.contact_password]);
     } else {
-      const ins = await pool.query('INSERT INTO companies (name,website,is_registered,is_verified,company_email,company_phone,registered_at,verified_at) VALUES ($1,$2,TRUE,TRUE,$3,$4,NOW(),NOW()) RETURNING id', [r.company_name, r.company_website, r.contact_email, r.contact_phone]);
+      const ins = await pool.query(
+        'INSERT INTO companies (name,website,is_registered,is_verified,company_email,company_phone,company_password,registered_at,verified_at) VALUES ($1,$2,TRUE,TRUE,LOWER($3),$4,$5,NOW(),NOW()) RETURNING id',
+        [r.company_name, r.company_website, r.contact_email, r.contact_phone, r.contact_password]);
       compId = ins.rows[0].id;
     }
     await pool.query("UPDATE company_registrations SET status='approved' WHERE id=$1", [id]);
